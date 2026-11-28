@@ -28,7 +28,7 @@ jobs:
         run: npm run smoke
       - name: Desktop integration smoke test (virtual display)
         if: runner.os == 'Linux'
-        run: xvfb-run -a npm run smoke
+        run: xvfb-run -a npm run smoke -- --no-sandbox
       - name: Check smoke result
         run: node -e "const r=require('./smoke-result.json'); console.log(r); if(!r.ok) process.exit(1)"
       - name: Package unpacked desktop app
