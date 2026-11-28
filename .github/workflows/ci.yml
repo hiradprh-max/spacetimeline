@@ -1,0 +1,42 @@
+name: Check and build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test the filesystem core (no installed dependencies required)
+        run: npm test
+      - name: Check JavaScript syntax
+        run: npm run check
+      - name: Install desktop dependencies
+        run: npm install
+      - name: Desktop integration smoke test
+        if: runner.os != 'Linux'
+        run: npm run smoke
+      - name: Desktop integration smoke test (virtual display)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run smoke
+      - name: Check smoke result
+        run: node -e "const r=require('./smoke-result.json'); console.log(r); if(!r.ok) process.exit(1)"
+      - name: Package unpacked desktop app
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpaceTimeline-${{ runner.os }}
+          path: dist/
+          retention-days: 7

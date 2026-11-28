@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>SpaceTimeline</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="demo.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true"><defs>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
+  <symbol id="i-drive" viewBox="0 0 24 24"><path d="m5 4-3 11v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4L19 4H5ZM2 15h20M6 18h1M10 18h1"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 12h10"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</defs></svg>
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark"><span></span><span></span><span></span></div><div>SpaceTimeline<small>STORAGE, WITH A MEMORY</small></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav aria-label="Main navigation">
+    <button class="nav-item active" data-view="overview"><svg><use href="#i-grid"/></svg>Overview</button>
+    <button class="nav-item" data-view="folders"><svg><use href="#i-folder"/></svg>Monitored folders<span id="folder-count" class="nav-count">0</span></button>
+    <button class="nav-item" data-view="history"><svg><use href="#i-clock"/></svg>Scan history</button>
+    <button class="nav-item" data-view="settings"><svg><use href="#i-settings"/></svg>Settings</button>
+  </nav>
+  <div class="sidebar-bottom"><div class="privacy-card"><svg><use href="#i-shield"/></svg><strong>Your files stay yours.</strong><p>Local scans. Local history.<br>No accounts or uploads.</p></div><div class="version"><span class="status-dot"></span>SpaceTimeline <span>v0.1.0</span></div></div>
+</aside>
+<main>
+  <header class="topbar"><span>Workspace <span class="slash">/</span> <strong id="breadcrumb">Overview</strong></span><div><span id="demo-badge" hidden>DEMO DATA</span><span class="local-pill"><span class="status-dot"></span>LOCAL ONLY</span></div></header>
+  <div class="content">
+    <div id="message" role="status" hidden></div>
+    <section id="view-overview" class="view">
+      <div class="page-heading"><div><div class="eyebrow">A LITTLE CLARITY FOR YOUR DISK</div><h1>Your space, accounted for<span>.</span></h1><p>See what changed. Find what grew. Take back control.</p></div><button class="primary" id="scan-main"><svg><use href="#i-scan"/></svg><span>Scan now</span></button></div>
+      <div class="toolbar"><div class="live-state"><span class="status-dot" id="activity-dot"></span><span id="activity-label">Ready when you are</span></div><label class="root-picker"><span>Viewing</span><select id="root-select" aria-label="Choose monitored folder"></select></label></div>
+      <div id="empty-state" class="empty" hidden><div class="empty-icon"><svg><use href="#i-folder"/></svg></div><h2>Every timeline starts with a folder.</h2><p>Add Downloads, your projects, or any folder you want to understand.<br>Your first scan becomes the baseline for future changes.</p><button class="primary" id="add-first"><svg><use href="#i-plus"/></svg>Add your first folder</button></div>
+      <div id="overview-data">
+        <div class="metrics">
+          <article class="metric"><div class="metric-label">MONITORED SIZE<svg><use href="#i-folder"/></svg></div><div class="metric-value" id="metric-size">—</div><div class="metric-detail" id="metric-files">Waiting for a scan</div></article>
+          <article class="metric"><div class="metric-label">CHANGE SINCE BASELINE<svg><use href="#i-arrow"/></svg></div><div class="metric-value" id="metric-delta">—</div><div class="metric-detail" id="metric-baseline">A second scan reveals the change</div></article>
+          <article class="metric"><div class="metric-label">AVAILABLE ON VOLUME<svg><use href="#i-drive"/></svg></div><div class="metric-value" id="metric-free">—</div><div class="metric-detail" id="metric-capacity">Volume capacity is separate from folder size</div></article>
+        </div>
+        <article class="panel chart-panel"><div class="panel-heading"><div><h2>The bigger picture</h2><p>Size of this folder over your recorded scans</p></div><span class="tag">LOGICAL SIZE</span></div><div id="chart" class="chart" aria-label="Monitored folder size history"></div><div class="chart-footer"><span><i></i> Complete scan</span><span id="history-range">No history yet</span></div></article>
+        <article class="panel growth-panel"><div class="panel-heading"><div><h2>Where did the space go?</h2><p>Immediate subfolders, compared with the selected baseline</p></div><select id="baseline-select" aria-label="Baseline scan"></select></div><div id="growth-table"></div><div class="panel-note">Rows are separate immediate subfolders. Files directly in the root appear as their own row.</div></article>
+        <div class="footnote"><svg><use href="#i-shield"/></svg>File contents are never read. Sizes are observed snapshots, not a backup or an atomic filesystem view.</div>
+      </div>
+    </section>
+    <section id="view-folders" class="view" hidden><div class="page-heading"><div><div class="eyebrow">CHOOSE WHAT MATTERS</div><h1>Monitored folders<span>.</span></h1><p>Track separate folders without counting the same files twice.</p></div><button class="primary" id="add-folder"><svg><use href="#i-plus"/></svg>Add folder</button></div><div id="folder-list"></div></section>
+    <section id="view-history" class="view" hidden><div class="page-heading"><div><div class="eyebrow">YOUR STORAGE JOURNAL</div><h1>Scan history<span>.</span></h1><p>Up to 30 snapshots per folder, saved on this computer.</p></div><button class="secondary" id="export">Export selected folder</button></div><div id="history-list" class="panel"></div></section>
+    <section id="view-settings" class="view" hidden><div class="page-heading"><div><div class="eyebrow">QUIETLY, ON YOUR TERMS</div><h1>Make it yours<span>.</span></h1><p>Choose when SpaceTimeline scans and when it speaks up.</p></div></div>
+      <form id="settings-form" class="panel settings-panel">
+        <label class="setting"><div><strong>Scan interval</strong><p>Folders are scanned one at a time in a background worker.</p></div><select id="interval"><option value="5">Every 5 minutes</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option><option value="180">Every 3 hours</option><option value="360">Every 6 hours</option><option value="1440">Daily</option></select></label>
+        <label class="setting"><div><strong>Pause scheduled scans</strong><p>Manual scans remain available. Pausing also cancels the active scan.</p></div><input type="checkbox" id="paused"></label>
+        <label class="setting"><div><strong>Desktop notifications</strong><p>Get alerts for growth and low available space.</p></div><input type="checkbox" id="notifications"></label>
+        <label class="setting"><div><strong>Growth alert threshold</strong><p>Increase since the previous complete scan, in GiB.</p></div><input id="growth" type="number" min="0.1" max="10000" step="0.1" required></label>
+        <label class="setting"><div><strong>Low space threshold</strong><p>Alert when the containing volume falls below this many GiB.</p></div><input id="low-space" type="number" min="0" max="10000" step="0.1" required></label>
+        <label class="setting"><div><strong>Excluded names</strong><p>One exact folder or file name per line, case-sensitive. A changed list starts a new comparison baseline.</p></div><textarea id="exclusions" rows="3" placeholder="Optional: .git"></textarea></label>
+        <div class="settings-actions"><button type="submit" class="primary">Save preferences</button><span id="settings-feedback" role="status"></span></div>
+      </form>
+      <div class="panel setting startup"><div><strong>Start when I sign in</strong><p id="login-note">Available in packaged Windows and macOS builds.</p></div><input id="login" type="checkbox" aria-label="Start at login"></div>
+      <div class="panel limits"><h2>What the numbers mean</h2><p>We measure logical file size. Sparse files, compression, filesystem snapshots and system storage can make actual disk use different. Symlinks are skipped, hardlinks are counted once within each root, and unreadable paths are reported. Results are not a live transactional snapshot.</p><p id="close-note"></p></div>
+    </section>
+  </div>
+  <footer><span id="footer-state">Waiting for your first folder</span><span>Built to notice. Designed to stay out of the way.</span></footer>
+</main>
+<script type="application/json" id="preview-description">{"note":"Opening this HTML directly shows clearly labelled synthetic demo data. Real scans require the Electron application."}</script>
+</body>
+</html>
